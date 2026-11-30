@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  author: homelab-cyber
+  author: cvg-cyberrange
   description: "Ubuntu target with a few listening services for scanning practice"
   license: proprietary
   min_ansible_version: "2.16"

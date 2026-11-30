@@ -7,7 +7,7 @@ source "proxmox-iso" "ws2022" {
 
   vm_id                = var.template_ids["ws2022"]
   vm_name              = "tpl-ws2022"
-  template_description = "Windows Server 2022 Standard Evaluation (180-day) template (homelab-cyber). Built by Packer."
+  template_description = "Windows Server 2022 Standard Evaluation (180-day) template (cvg-cyberrange). Built by Packer."
   os                   = "win11"
   cpu_type             = "host"
   cores                = 2
@@ -79,7 +79,7 @@ source "proxmox-iso" "win11" {
 
   vm_id                = var.template_ids["win11"]
   vm_name              = "tpl-win11"
-  template_description = "Windows 11 Enterprise Evaluation (90-day) template (homelab-cyber). Built by Packer."
+  template_description = "Windows 11 Enterprise Evaluation (90-day) template (cvg-cyberrange). Built by Packer."
   os                   = "win11"
   cpu_type             = "host"
   cores                = 2

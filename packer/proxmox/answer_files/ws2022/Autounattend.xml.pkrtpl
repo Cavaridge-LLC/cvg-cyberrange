@@ -49,7 +49,7 @@
             <UserData>
                 <AcceptEula>true</AcceptEula>
                 <FullName>Lab</FullName>
-                <Organization>homelab-cyber</Organization>
+                <Organization>cvg-cyberrange</Organization>
             </UserData>
         </component>
     </settings>

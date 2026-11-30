@@ -26,7 +26,7 @@ if pveum role list --output-format json | grep -q "\"roleid\":\"$ROLE\""; then
 else
   pveum role add "$ROLE" -privs "$PRIVS"
 fi
-pveum user list --output-format json | grep -q "\"userid\":\"$USER\"" || pveum user add "$USER" --comment "homelab-cyber automation"
+pveum user list --output-format json | grep -q "\"userid\":\"$USER\"" || pveum user add "$USER" --comment "cvg-cyberrange automation"
 pveum aclmod / -user "$USER" -role "$ROLE"
 if pveum user token list "$USER" --output-format json | grep -q "\"tokenid\":\"$TOKEN\""; then
   echo "Token $USER!$TOKEN already exists. Delete it in the GUI to mint a new secret."

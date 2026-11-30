@@ -1,4 +1,4 @@
-# homelab-cyber: one entry point per path.
+# cvg-cyberrange: one entry point per path.
 #   make init                    first run: tools check, Python deps, Ansible collections, secrets
 #   make proxmox                 Path A: packer -> terraform -> (OPNsense import) -> ansible
 #   make destroy-proxmox         remove lab VMs and the lab bridge (templates kept)
@@ -104,9 +104,9 @@ opnsense-config: ## Render build/opnsense/config.xml from .env
 	python3 scripts/render-opnsense.py
 
 opnsense-serve: opnsense-config ## Serve config.xml from the Proxmox host on the lab bridge for one hour
-	ssh $(PROXMOX_SSH) 'mkdir -p /root/homelab-cyber-opnsense && chmod 700 /root/homelab-cyber-opnsense'
-	scp -q build/opnsense/config.xml $(PROXMOX_SSH):/root/homelab-cyber-opnsense/config.xml
-	ssh -f $(PROXMOX_SSH) 'cd /root/homelab-cyber-opnsense && nohup timeout 3600 python3 -m http.server 8000 --bind $(MGMT_IP) >/dev/null 2>&1 &'
+	ssh $(PROXMOX_SSH) 'mkdir -p /root/cvg-cyberrange-opnsense && chmod 700 /root/cvg-cyberrange-opnsense'
+	scp -q build/opnsense/config.xml $(PROXMOX_SSH):/root/cvg-cyberrange-opnsense/config.xml
+	ssh -f $(PROXMOX_SSH) 'cd /root/cvg-cyberrange-opnsense && nohup timeout 3600 python3 -m http.server 8000 --bind $(MGMT_IP) >/dev/null 2>&1 &'
 	@echo "OPNsense console: follow docs/OPNSENSE.md; config URL http://$(MGMT_IP):8000/config.xml"
 
 wait-gateway: ## Block until OPNsense answers on the lab side
@@ -156,8 +156,8 @@ destroy-laptop: ## Destroy all laptop VMs
 # ---------------------------------------------------------------- quality
 lint: ## yamllint, ansible-lint, shellcheck, packer fmt, terraform fmt
 	yamllint -s .
-	@[[ -f .vault-pass ]] || printf 'lint-only\n' > /tmp/homelab-cyber-vp
-	cd $(ANSIBLE_DIR) && ANSIBLE_VAULT_PASSWORD_FILE=$$([[ -f ../.vault-pass ]] && echo ../.vault-pass || echo /tmp/homelab-cyber-vp) ansible-lint
+	@[[ -f .vault-pass ]] || printf 'lint-only\n' > /tmp/cvg-cyberrange-vp
+	cd $(ANSIBLE_DIR) && ANSIBLE_VAULT_PASSWORD_FILE=$$([[ -f ../.vault-pass ]] && echo ../.vault-pass || echo /tmp/cvg-cyberrange-vp) ansible-lint
 	shellcheck scripts/*.sh $(PACKER_DIR)/scripts/*.sh
 	packer fmt -check -recursive $(PACKER_DIR)
 	terraform fmt -check -recursive $(TF_DIR)
@@ -165,6 +165,6 @@ lint: ## yamllint, ansible-lint, shellcheck, packer fmt, terraform fmt
 validate: ## Offline validation (no hypervisor needed)
 	cd $(PACKER_DIR) && packer init . >/dev/null && PKR_VAR_proxmox_url=https://x:8006/api2/json PKR_VAR_proxmox_api_token_id=x PKR_VAR_proxmox_api_token_secret=x PKR_VAR_lab_admin_password=x PKR_VAR_lab_admin_password_hash=x PKR_VAR_windows_admin_password=x packer validate .
 	cd $(TF_DIR) && terraform init -backend=false -input=false >/dev/null && terraform validate
-	@[[ -f .vault-pass ]] || printf 'syntax-check-only\n' > /tmp/homelab-cyber-vp
-	cd $(ANSIBLE_DIR) && ANSIBLE_VAULT_PASSWORD_FILE=$$([[ -f ../.vault-pass ]] && echo ../.vault-pass || echo /tmp/homelab-cyber-vp) ansible-playbook -i inventory/laptop.yml site.yml --syntax-check
+	@[[ -f .vault-pass ]] || printf 'syntax-check-only\n' > /tmp/cvg-cyberrange-vp
+	cd $(ANSIBLE_DIR) && ANSIBLE_VAULT_PASSWORD_FILE=$$([[ -f ../.vault-pass ]] && echo ../.vault-pass || echo /tmp/cvg-cyberrange-vp) ansible-playbook -i inventory/laptop.yml site.yml --syntax-check
 	@if command -v vagrant >/dev/null; then vagrant validate; else echo "vagrant not installed: skipped vagrant validate"; fi

@@ -17,7 +17,7 @@ source "proxmox-iso" "ubuntu" {
 
   vm_id                = var.template_ids["ubuntu"]
   vm_name              = "tpl-ubuntu-2404"
-  template_description = "Ubuntu 24.04 server template (homelab-cyber). Built by Packer."
+  template_description = "Ubuntu 24.04 server template (cvg-cyberrange). Built by Packer."
   os                   = "l26"
   cpu_type             = "host"
   cores                = 2
@@ -81,7 +81,7 @@ source "proxmox-iso" "kali" {
 
   vm_id                = var.template_ids["kali"]
   vm_name              = "tpl-kali"
-  template_description = "Kali Linux rolling template (homelab-cyber). Built by Packer."
+  template_description = "Kali Linux rolling template (cvg-cyberrange). Built by Packer."
   os                   = "l26"
   cpu_type             = "host"
   cores                = 2

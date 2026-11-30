@@ -27,15 +27,15 @@ locals {
 resource "proxmox_network_linux_bridge" "lab" {
   node_name = var.proxmox_node
   name      = var.lab_bridge
-  comment   = "homelab-cyber isolated lab, no uplink"
+  comment   = "cvg-cyberrange isolated lab, no uplink"
   autostart = true
   address   = var.host_mgmt_on_lab ? "${local.net.host_mgmt_ip}/${local.net.prefix}" : null
 }
 
 resource "proxmox_virtual_environment_vm" "opnsense" {
   name        = "fw01-opnsense"
-  description = "homelab-cyber firewall. net0 = LAN (lab bridge), net1 = WAN (uplink)."
-  tags        = ["homelab-cyber", "firewall"]
+  description = "cvg-cyberrange firewall. net0 = LAN (lab bridge), net1 = WAN (uplink)."
+  tags        = ["cvg-cyberrange", "firewall"]
   node_name   = var.proxmox_node
   vm_id       = local.hosts.opnsense.vmid
   on_boot     = true
@@ -87,8 +87,8 @@ resource "proxmox_virtual_environment_vm" "lab" {
   for_each = local.vms
 
   name        = each.key
-  description = "homelab-cyber ${each.value.group}"
-  tags        = ["homelab-cyber", each.value.group]
+  description = "cvg-cyberrange ${each.value.group}"
+  tags        = ["cvg-cyberrange", each.value.group]
   node_name   = var.proxmox_node
   vm_id       = each.value.vmid
   on_boot     = true

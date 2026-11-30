@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  author: homelab-cyber
+  author: cvg-cyberrange
   description: "Join a Windows client to lab.local and install Wireshark"
   license: proprietary
   min_ansible_version: "2.16"

@@ -67,7 +67,7 @@ Vagrant.configure("2") do |config|
                    virtualbox__intnet: LABNET
 
       m.vm.provider "virtualbox" do |v|
-        v.name         = "homelab-cyber-#{name}"
+        v.name         = "cvg-cyberrange-#{name}"
         v.memory       = size.fetch("memory")
         v.cpus         = size.fetch("cores")
         v.linked_clone = true
@@ -75,7 +75,7 @@ Vagrant.configure("2") do |config|
       end
 
       m.vm.provider "vmware_desktop" do |v|
-        v.vmx["displayName"] = "homelab-cyber-#{name}"
+        v.vmx["displayName"] = "cvg-cyberrange-#{name}"
         v.vmx["memsize"]     = size.fetch("memory").to_s
         v.vmx["numvcpus"]    = size.fetch("cores").to_s
         v.linked_clone       = true

@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  author: homelab-cyber
+  author: cvg-cyberrange
   description: "Wazuh agent for Linux and Windows lab hosts"
   license: proprietary
   min_ansible_version: "2.16"

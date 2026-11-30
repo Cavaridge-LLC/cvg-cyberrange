@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  author: homelab-cyber
+  author: cvg-cyberrange
   description: "Single-node all-in-one Wazuh manager, indexer and dashboard"
   license: proprietary
   min_ansible_version: "2.16"

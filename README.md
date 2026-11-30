@@ -1,4 +1,4 @@
-# homelab-cyber
+# cvg-cyberrange
 
 Infrastructure as code for an isolated cybersecurity home lab: an Active Directory domain, Windows and Linux targets, a Wazuh SIEM and a Kali attacker, all behind an OPNsense firewall with no route to your home network.
 

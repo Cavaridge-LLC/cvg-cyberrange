@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  author: homelab-cyber
+  author: cvg-cyberrange
   description: "Promote Windows Server 2022 to the lab.local domain controller and seed practice accounts"
   license: proprietary
   min_ansible_version: "2.16"
