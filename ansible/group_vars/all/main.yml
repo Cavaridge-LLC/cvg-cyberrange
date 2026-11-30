@@ -1,0 +1,26 @@
+---
+# Lab-wide settings. Network values come from config/profiles.yml (loaded by every play).
+lab_profile: "{{ lookup('ansible.builtin.env', 'LAB_PROFILE') | default('full', true) }}"
+lab_domain: "{{ network.domain }}"
+lab_netbios: LAB
+lab_cidr: "{{ network.cidr }}"
+dc_ip: "{{ machines.dc01.ip }}"
+wazuh_manager_ip: "{{ machines.wazuh.ip }}"
+wazuh_heap: "{{ profiles[lab_profile].wazuh_heap }}"
+
+# Wazuh: the installer from this release line sets up the manager; agents match its exact version.
+wazuh_install_major: "4.14"
+
+# Where the DC forwards DNS. Proxmox: OPNsense. Laptop inventory overrides this.
+dns_forwarders: ["{{ network.gateway }}"]
+
+# Practice accounts created in AD. All share vault_ad_user_password. Lab only.
+ad_lab_users:
+  - {name: jdoe, first: Jane, last: Doe, groups: [Lab Helpdesk]}
+  - {name: asmith, first: Alex, last: Smith, groups: []}
+  - {name: svc_sql, first: SQL, last: Service, groups: [], spn: "MSSQLSvc/sql01.lab.local:1433"}
+ad_lab_groups:
+  - Lab Helpdesk
+
+# SOCKS port used when Ansible tunnels through the Proxmox host (make tunnel-proxmox).
+lab_socks_port: 1080

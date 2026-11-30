@@ -1,0 +1,42 @@
+---
+- name: Find the lab network adapter
+  ansible.windows.win_shell: |
+    (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq '{{ ansible_host }}').InterfaceAlias
+  register: win_member_lab_if
+  changed_when: false
+
+- name: Use the DC for DNS on the lab adapter
+  ansible.windows.win_dns_client:
+    adapter_names: "{{ win_member_lab_if.stdout | trim }}"
+    dns_servers:
+      - "{{ dc_ip }}"
+
+- name: Wait until the domain resolves
+  ansible.windows.win_shell: Resolve-DnsName -Name {{ lab_domain }} -Server {{ dc_ip }} -ErrorAction Stop | Out-Null
+  register: win_member_dns
+  retries: 30
+  delay: 20
+  until: win_member_dns is succeeded
+  changed_when: false
+
+- name: Join lab.local
+  microsoft.ad.membership:
+    dns_domain_name: "{{ lab_domain }}"
+    hostname: "{{ inventory_hostname }}"
+    domain_admin_user: "Administrator@{{ lab_domain }}"
+    domain_admin_password: "{{ vault_windows_admin_password }}"
+    state: domain
+    reboot: true
+    reboot_timeout: "{{ win_member_reboot_timeout }}"
+  no_log: true
+
+- name: Install Chocolatey
+  chocolatey.chocolatey.win_chocolatey:
+    name: chocolatey
+    state: present
+
+# Npcap (capture driver) has no silent install in its free edition; see docs/TROUBLESHOOTING.md.
+- name: Install analysis tools (Wireshark)
+  chocolatey.chocolatey.win_chocolatey:
+    name: "{{ win_member_packages }}"
+    state: present

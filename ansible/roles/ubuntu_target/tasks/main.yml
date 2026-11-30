@@ -1,0 +1,23 @@
+---
+- name: Target services
+  ansible.builtin.apt:
+    name: "{{ ubuntu_target_packages }}"
+    state: present
+    update_cache: true
+
+- name: Landing page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+
+- name: Services running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop: [apache2, ssh, vsftpd, mariadb, auditd]
+
+- name: Leave the host firewall off so scans see the services (the lab firewall is OPNsense)
+  community.general.ufw:
+    state: disabled

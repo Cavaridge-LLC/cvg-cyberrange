@@ -1,0 +1,42 @@
+---
+# Sizing profiles. Pick one with LAB_PROFILE in .env (or PROFILE=... on the make command line).
+# Read directly by Terraform (yamldecode), Vagrant (YAML.load_file) and Ansible (include_vars).
+# memory in MB, disk in GB.
+network:
+  cidr: 10.10.10.0/24
+  prefix: 24
+  gateway: 10.10.10.1
+  host_mgmt_ip: 10.10.10.2
+  dhcp_start: 10.10.10.100
+  dhcp_end: 10.10.10.199
+  domain: lab.local
+
+machines:
+  opnsense: {ip: 10.10.10.1, vmid: 9100}
+  dc01: {ip: 10.10.10.10, vmid: 9110}
+  win11: {ip: 10.10.10.20, vmid: 9120}
+  ubuntu: {ip: 10.10.10.30, vmid: 9130}
+  wazuh: {ip: 10.10.10.40, vmid: 9140}
+  kali: {ip: 10.10.10.50, vmid: 9150}
+
+profiles:
+  full:
+    description: "All six VMs. Host needs ~32 GB RAM, 8 cores, 500 GB disk."
+    wazuh_heap: 2g
+    vms:
+      opnsense: {enabled: true, cores: 2, memory: 2048, disk: 16}
+      dc01: {enabled: true, cores: 2, memory: 4096, disk: 60}
+      win11: {enabled: true, cores: 2, memory: 4096, disk: 64}
+      ubuntu: {enabled: true, cores: 1, memory: 2048, disk: 30}
+      wazuh: {enabled: true, cores: 4, memory: 8192, disk: 100}
+      kali: {enabled: true, cores: 2, memory: 4096, disk: 80}
+  lite:
+    description: "No Windows 11 target, smaller Wazuh. Host needs ~16 GB RAM, 4 cores, 250 GB disk."
+    wazuh_heap: 1g
+    vms:
+      opnsense: {enabled: true, cores: 1, memory: 1024, disk: 16}
+      dc01: {enabled: true, cores: 2, memory: 3072, disk: 50}
+      win11: {enabled: false, cores: 2, memory: 4096, disk: 64}
+      ubuntu: {enabled: true, cores: 1, memory: 1024, disk: 20}
+      wazuh: {enabled: true, cores: 2, memory: 4096, disk: 50}
+      kali: {enabled: true, cores: 2, memory: 3072, disk: 50}

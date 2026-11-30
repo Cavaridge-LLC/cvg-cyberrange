@@ -1,0 +1,4 @@
+---
+win_member_reboot_timeout: 1800
+win_member_packages:
+  - wireshark

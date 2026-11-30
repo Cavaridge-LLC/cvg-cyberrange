@@ -1,0 +1,59 @@
+---
+- name: Prerequisites
+  ansible.builtin.apt:
+    name: [curl, tar, gnupg, apt-transport-https]
+    state: present
+    update_cache: true
+
+- name: Download the Wazuh installer
+  ansible.builtin.get_url:
+    url: "{{ wazuh_manager_installer_url }}"
+    dest: /root/wazuh-install.sh
+    mode: "0700"
+
+- name: All-in-one install (manager, indexer, dashboard). Takes 10 to 20 minutes.
+  ansible.builtin.command:
+    cmd: "bash /root/wazuh-install.sh -a {{ '-i' if wazuh_manager_ignore_checks | bool else '' }}"
+    chdir: /root
+    creates: /var/ossec/bin/wazuh-control
+
+- name: Size the indexer heap for this profile (min)
+  ansible.builtin.lineinfile:
+    path: /etc/wazuh-indexer/jvm.options
+    regexp: '^-Xms'
+    line: "-Xms{{ wazuh_heap }}"
+  notify: Restart wazuh-indexer
+
+- name: Size the indexer heap for this profile (max)
+  ansible.builtin.lineinfile:
+    path: /etc/wazuh-indexer/jvm.options
+    regexp: '^-Xmx'
+    line: "-Xmx{{ wazuh_heap }}"
+  notify: Restart wazuh-indexer
+
+- name: Read the installed manager version
+  ansible.builtin.shell: set -o pipefail && /var/ossec/bin/wazuh-control info -v | sed 's/^v//'
+  args:
+    executable: /bin/bash
+  register: wazuh_manager_version_raw
+  changed_when: false
+
+- name: Publish manager version for the agents
+  ansible.builtin.set_fact:
+    wazuh_manager_version: "{{ wazuh_manager_version_raw.stdout | trim }}"
+    cacheable: false
+
+- name: Unpack generated credentials  # noqa: command-instead-of-module (single member of a tar, unarchive cannot)
+  ansible.builtin.command:
+    cmd: tar -xf /root/wazuh-install-files.tar -C /root wazuh-install-files/wazuh-passwords.txt
+    creates: /root/wazuh-install-files/wazuh-passwords.txt
+
+- name: Copy dashboard credentials to the controller (ansible/artifacts, gitignored)
+  ansible.builtin.fetch:
+    src: /root/wazuh-install-files/wazuh-passwords.txt
+    dest: "{{ wazuh_manager_artifacts_dir }}/wazuh-passwords.txt"
+    flat: true
+  no_log: true
+
+- name: Flush handlers so the heap change applies now
+  ansible.builtin.meta: flush_handlers

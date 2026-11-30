@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<!--
+  Minimal OPNsense lab config, rendered by scripts/render-opnsense.py into build/opnsense/config.xml.
+  NIC order assumed: vtnet0 = LAN (lab bridge vmbr1 / labnet), vtnet1 = WAN (uplink vmbr0 / NAT).
+  OPNsense migrates missing sections to defaults on import. Verify rules in the GUI after first import.
+  Policy: lab may reach the internet (updates, tool installs) but never RFC1918 space outside the lab,
+  so nothing in the lab can reach the home LAN.
+-->
+<opnsense>
+  <theme>opnsense</theme>
+  <system>
+    <optimization>normal</optimization>
+    <hostname>fw01</hostname>
+    <domain>${LAB_DOMAIN}</domain>
+    <dnsallowoverride>1</dnsallowoverride>
+    <group>
+      <name>admins</name>
+      <description>System Administrators</description>
+      <scope>system</scope>
+      <gid>1999</gid>
+      <member>0</member>
+      <priv>page-all</priv>
+    </group>
+    <user>
+      <name>root</name>
+      <descr>System Administrator</descr>
+      <scope>system</scope>
+      <groupname>admins</groupname>
+      <password>${ROOT_PASSWORD_HASH}</password>
+      <uid>0</uid>
+    </user>
+    <nextuid>2000</nextuid>
+    <nextgid>2000</nextgid>
+    <timezone>Etc/UTC</timezone>
+    <timeservers>0.opnsense.pool.ntp.org 1.opnsense.pool.ntp.org</timeservers>
+    <webgui>
+      <protocol>https</protocol>
+    </webgui>
+    <disablenatreflection>yes</disablenatreflection>
+  </system>
+  <interfaces>
+    <wan>
+      <enable>1</enable>
+      <if>vtnet1</if>
+      <descr>WAN</descr>
+      <ipaddr>dhcp</ipaddr>
+      <blockbogons>1</blockbogons>
+    </wan>
+    <lan>
+      <enable>1</enable>
+      <if>vtnet0</if>
+      <descr>LAB</descr>
+      <ipaddr>${LAN_IP}</ipaddr>
+      <subnet>${LAN_PREFIX}</subnet>
+    </lan>
+  </interfaces>
+  <dhcpd>
+    <lan>
+      <enable>1</enable>
+      <range>
+        <from>${DHCP_START}</from>
+        <to>${DHCP_END}</to>
+      </range>
+      <dnsserver>${DNS_SERVER}</dnsserver>
+      <dnsserver>${LAN_IP}</dnsserver>
+      <domain>${LAB_DOMAIN}</domain>
+    </lan>
+  </dhcpd>
+  <unbound>
+    <enable>1</enable>
+  </unbound>
+  <nat>
+    <outbound>
+      <mode>automatic</mode>
+    </outbound>
+  </nat>
+  <filter>
+    <rule>
+      <type>pass</type>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <statetype>keep state</statetype>
+      <descr>Lab to firewall (DNS, DHCP, GUI)</descr>
+      <source><network>lan</network></source>
+      <destination><network>lanip</network></destination>
+    </rule>
+    <rule>
+      <type>block</type>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <log>1</log>
+      <descr>Block lab to home LAN 192.168.0.0/16</descr>
+      <source><network>lan</network></source>
+      <destination><address>192.168.0.0/16</address></destination>
+    </rule>
+    <rule>
+      <type>block</type>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <log>1</log>
+      <descr>Block lab to private 172.16.0.0/12</descr>
+      <source><network>lan</network></source>
+      <destination><address>172.16.0.0/12</address></destination>
+    </rule>
+    <rule>
+      <type>block</type>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <log>1</log>
+      <descr>Block lab to private 10.0.0.0/8 outside the lab</descr>
+      <source><network>lan</network></source>
+      <destination><address>10.0.0.0/8</address></destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <statetype>keep state</statetype>
+      <descr>Lab to internet</descr>
+      <source><network>lan</network></source>
+      <destination><any>1</any></destination>
+    </rule>
+  </filter>
+</opnsense>

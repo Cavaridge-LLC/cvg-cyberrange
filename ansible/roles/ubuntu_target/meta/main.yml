@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: homelab-cyber
+  description: "Ubuntu target with a few listening services for scanning practice"
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions: [all]
+dependencies: []

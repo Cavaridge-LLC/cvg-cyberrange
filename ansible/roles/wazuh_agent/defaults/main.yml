@@ -1,0 +1,4 @@
+---
+# Agents must not be newer than the manager; this follows the manager's installed version.
+wazuh_agent_version: "{{ hostvars[groups['wazuh_manager'][0]]['wazuh_manager_version'] | default('4.14.1') }}"
+wazuh_agent_windows_msi: "https://packages.wazuh.com/4.x/windows/wazuh-agent-{{ wazuh_agent_version }}-1.msi"

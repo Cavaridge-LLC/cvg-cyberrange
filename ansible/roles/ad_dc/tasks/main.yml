@@ -1,0 +1,97 @@
+---
+- name: Find the lab network adapter
+  ansible.windows.win_shell: |
+    (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq '{{ ansible_host }}').InterfaceAlias
+  register: ad_dc_lab_if
+  changed_when: false
+
+- name: Set hostname
+  ansible.windows.win_hostname:
+    name: "{{ inventory_hostname }}"
+  register: ad_dc_hostname
+
+- name: Reboot after rename
+  ansible.windows.win_reboot:
+    reboot_timeout: "{{ ad_dc_reboot_timeout }}"
+  when: ad_dc_hostname.reboot_required
+
+- name: Set local Administrator password (becomes the domain Administrator password)
+  ansible.windows.win_user:
+    name: Administrator
+    password: "{{ vault_windows_admin_password }}"
+    account_disabled: false
+    password_never_expires: true
+    update_password: always
+  no_log: true
+
+- name: Create the lab.local forest
+  microsoft.ad.domain:
+    dns_domain_name: "{{ lab_domain }}"
+    domain_netbios_name: "{{ lab_netbios }}"
+    safe_mode_password: "{{ vault_ad_safe_mode_password }}"
+    install_dns: true
+    reboot: true
+    reboot_timeout: "{{ ad_dc_reboot_timeout }}"
+  no_log: true
+
+- name: Point the DC at itself for DNS
+  ansible.windows.win_dns_client:
+    adapter_names: "{{ ad_dc_lab_if.stdout | trim }}"
+    dns_servers:
+      - 127.0.0.1
+
+- name: Forward external lookups
+  ansible.windows.win_shell: |
+    $want = @({{ dns_forwarders | map('to_json') | join(',') }})
+    Set-DnsServerForwarder -IPAddress $want -PassThru | Out-Null
+  changed_when: true
+
+- name: Wait for AD Web Services
+  microsoft.ad.object_info:
+    identity: "CN=Users,{{ lab_domain.split('.') | map('regex_replace', '^', 'DC=') | join(',') }}"
+  register: ad_dc_ready
+  retries: 30
+  delay: 20
+  until: ad_dc_ready is succeeded
+
+- name: Lab OU
+  microsoft.ad.ou:
+    name: Lab
+    path: "{{ lab_domain.split('.') | map('regex_replace', '^', 'DC=') | join(',') }}"
+    state: present
+
+- name: Lab groups
+  microsoft.ad.group:
+    name: "{{ item }}"
+    scope: global
+    path: "OU=Lab,{{ lab_domain.split('.') | map('regex_replace', '^', 'DC=') | join(',') }}"
+    state: present
+  loop: "{{ ad_lab_groups }}"
+
+- name: Lab users (practice accounts, lab only)
+  microsoft.ad.user:
+    name: "{{ item.name }}"
+    sam_account_name: "{{ item.name }}"
+    upn: "{{ item.name }}@{{ lab_domain }}"
+    firstname: "{{ item.first }}"
+    surname: "{{ item.last }}"
+    password: "{{ vault_ad_user_password }}"
+    update_password: on_create
+    password_never_expires: true
+    path: "OU=Lab,{{ lab_domain.split('.') | map('regex_replace', '^', 'DC=') | join(',') }}"
+    groups:
+      add: "{{ item.groups }}"
+    state: present
+  loop: "{{ ad_lab_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Service principal names (Kerberoasting practice)
+  microsoft.ad.user:
+    name: "{{ item.name }}"
+    spn:
+      set: ["{{ item.spn }}"]
+    state: present
+  loop: "{{ ad_lab_users | selectattr('spn', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.name }}"

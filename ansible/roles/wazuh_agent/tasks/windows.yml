@@ -1,0 +1,14 @@
+---
+- name: Install the Wazuh agent MSI
+  ansible.windows.win_package:
+    path: "{{ wazuh_agent_windows_msi }}"
+    arguments: >-
+      /q WAZUH_MANAGER={{ wazuh_manager_ip }} WAZUH_AGENT_NAME={{ inventory_hostname }}
+    creates_path: 'C:\Program Files (x86)\ossec-agent\wazuh-agent.exe'
+    state: present
+
+- name: Start the agent service
+  ansible.windows.win_service:
+    name: WazuhSvc
+    start_mode: auto
+    state: started

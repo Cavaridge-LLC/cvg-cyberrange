@@ -1,0 +1,6 @@
+---
+exclude_paths:
+  - collections/
+  - artifacts/
+  - inventory/proxmox.yml
+mock_roles: []

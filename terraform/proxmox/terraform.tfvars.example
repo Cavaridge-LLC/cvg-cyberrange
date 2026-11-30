@@ -1,0 +1,11 @@
+# Normally the Makefile passes everything from .env as TF_VAR_* variables.
+# Copy to terraform.tfvars (gitignored) only if you run terraform by hand.
+proxmox_endpoint         = "https://192.0.2.10:8006/"
+proxmox_api_token_id     = "terraform@pve!homelab"
+proxmox_api_token_secret = "supply-me"
+proxmox_node             = "pve"
+vm_storage               = "local-lvm"
+iso_storage              = "local"
+wan_bridge               = "vmbr0"
+profile                  = "full"
+lab_admin_password       = "supply-me"

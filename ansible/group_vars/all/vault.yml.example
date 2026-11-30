@@ -1,0 +1,8 @@
+---
+# scripts/init-secrets.sh renders the real vault.yml (encrypted, gitignored) from .env.
+# Shape only; never put real values here.
+vault_lab_admin_user: "labadmin"
+vault_lab_admin_password: "generated"
+vault_windows_admin_password: "generated"
+vault_ad_safe_mode_password: "generated"
+vault_ad_user_password: "generated"

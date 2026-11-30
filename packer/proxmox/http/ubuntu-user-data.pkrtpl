@@ -1,0 +1,23 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  ssh:
+    install-server: true
+    allow-pw: true
+  identity:
+    hostname: ubuntu-template
+    username: ${user}
+    password: "${password_hash}"
+  storage:
+    layout:
+      name: direct
+  packages:
+    - qemu-guest-agent
+    - cloud-init
+    - python3
+  late-commands:
+    - "echo '${user} ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/${user}"
+    - "chmod 440 /target/etc/sudoers.d/${user}"

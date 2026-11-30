@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: homelab-cyber
+  description: "Wazuh agent for Linux and Windows lab hosts"
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions: [all]
+dependencies: []

@@ -1,0 +1,41 @@
+# Path B inventory. Ansible runs inside the "ubuntu" VM (Vagrant ansible_local) and reaches
+# every VM over the labnet network. Box default credentials (vagrant/vagrant) are used only
+# for the first connection; lab passwords come from the vault.
+all:
+  vars:
+    lab_platform: laptop
+    # VirtualBox NAT DNS; VMware users can set their vmnet8 gateway instead.
+    dns_forwarders: ["10.0.2.3"]
+  children:
+    windows:
+      vars:
+        ansible_user: vagrant
+        ansible_password: vagrant
+      children:
+        dc:
+          hosts:
+            dc01:
+              ansible_host: 10.10.10.10
+        win_members:
+          hosts:
+            win11:
+              ansible_host: 10.10.10.20
+    linux:
+      vars:
+        ansible_user: vagrant
+        ansible_password: vagrant
+        ansible_become_password: vagrant
+      children:
+        wazuh_manager:
+          hosts:
+            wazuh:
+              ansible_host: 10.10.10.40
+        ubuntu_targets:
+          hosts:
+            ubuntu:
+              ansible_host: 10.10.10.30
+              ansible_connection: local
+        attackers:
+          hosts:
+            kali:
+              ansible_host: 10.10.10.50

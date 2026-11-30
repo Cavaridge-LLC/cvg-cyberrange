@@ -1,0 +1,8 @@
+---
+# Services that give scans and Wazuh something to see. Lab only, never on a real network.
+ubuntu_target_packages:
+  - apache2
+  - openssh-server
+  - vsftpd
+  - mariadb-server
+  - auditd

@@ -1,0 +1,40 @@
+---
+# One playbook for both paths. Order: SIEM first, then AD, then members and targets, then agents.
+- name: Wazuh manager (all-in-one SIEM)
+  hosts: wazuh_manager
+  become: true
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - wazuh_manager
+
+- name: Active Directory domain controller
+  hosts: dc
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - ad_dc
+
+- name: Windows domain members
+  hosts: win_members
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - win_member
+
+- name: Ubuntu target
+  hosts: ubuntu_targets
+  become: true
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - ubuntu_target
+
+- name: Kali attacker tools
+  hosts: attackers
+  become: true
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - kali_tools
+
+- name: Wazuh agents
+  hosts: dc:win_members:ubuntu_targets
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - wazuh_agent

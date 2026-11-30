@@ -1,0 +1,45 @@
+# Secrets
+.env
+.vault-pass
+ansible/group_vars/all/vault.yml
+build/
+*.pem
+*.key
+
+# Terraform state and caches
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+.terraform.lock.hcl.bak
+
+# Packer
+packer_cache/
+packer/proxmox/isos.auto.pkrvars.hcl
+*.auto.pkrvars.hcl
+
+# Vagrant
+.vagrant/
+*.box
+
+# Images
+*.iso
+*.img
+*.img.bz2
+*.ova
+*.vmdk
+*.qcow2
+
+# Ansible
+*.retry
+ansible/artifacts/
+ansible/inventory/proxmox.yml
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+ansible/collections/

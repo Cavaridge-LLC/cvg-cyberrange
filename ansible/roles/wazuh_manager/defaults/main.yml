@@ -1,0 +1,5 @@
+---
+wazuh_manager_installer_url: "https://packages.wazuh.com/{{ wazuh_install_major }}/wazuh-install.sh"
+wazuh_manager_artifacts_dir: "{{ playbook_dir }}/artifacts"
+# The installer refuses hosts under its recommended size; the lite profile skips that check.
+wazuh_manager_ignore_checks: "{{ lab_profile == 'lite' }}"

@@ -1,0 +1,10 @@
+---
+ansible_connection: winrm
+ansible_port: 5985
+ansible_winrm_scheme: http
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore
+ansible_winrm_operation_timeout_sec: 120
+ansible_winrm_read_timeout_sec: 150
+# Through the SOCKS tunnel when Ansible is not on the Proxmox host.
+ansible_winrm_proxy: "{{ ('socks5h://127.0.0.1:' ~ lab_socks_port) if lab_jump_host is defined else 'legacy_requests' }}"

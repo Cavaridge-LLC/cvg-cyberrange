@@ -1,0 +1,21 @@
+---
+extends: default
+ignore: |
+  .terraform/
+  .vagrant/
+  packer/proxmox/http/
+  ansible/collections/
+  terraform/proxmox/.terraform/
+rules:
+  line-length:
+    max: 160
+  truthy:
+    allowed-values: ["true", "false", "yes", "no"]
+  comments:
+    min-spaces-from-content: 1
+  document-start: disable
+  braces:
+    max-spaces-inside: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

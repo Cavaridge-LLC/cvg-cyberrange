@@ -1,0 +1,5 @@
+---
+ansible_connection: ssh
+ansible_ssh_common_args: >-
+  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+  {{ ('-o ProxyJump=' ~ lab_jump_host) if lab_jump_host is defined else '' }}

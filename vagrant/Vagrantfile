@@ -1,0 +1,114 @@
+# -*- mode: ruby -*-
+# Path B: laptop lab on VirtualBox (default) or VMware Workstation (vmware_desktop provider).
+# Run through the Makefile: make laptop / make destroy-laptop.
+#
+# Networking: every VM gets adapter 1 = provider NAT (Vagrant management, internet for installs)
+# and adapter 2 = the isolated "labnet" network (10.10.10.0/24). After provisioning,
+# make seal-laptop unplugs adapter 1 so the lab has no path to your home LAN.
+require "yaml"
+
+ROOT     = File.expand_path("..", __dir__)
+CFG      = YAML.load_file(File.join(ROOT, "config", "profiles.yml"))
+PROFILE  = ENV.fetch("LAB_PROFILE", "full")
+SIZES    = CFG.fetch("profiles").fetch(PROFILE).fetch("vms")
+MACHINES = CFG.fetch("machines")
+LABNET   = "labnet"
+
+BOXES = {
+  "dc01"   => { box: "gusztavvargadr/windows-server-2022-standard", windows: true },
+  "win11"  => { box: "gusztavvargadr/windows-11", windows: true },
+  "wazuh"  => { box: "bento/ubuntu-24.04", windows: false },
+  "kali"   => { box: "kalilinux/rolling", windows: false },
+  # Defined last: it is also the Ansible controller (ansible_local) for the whole lab.
+  "ubuntu" => { box: "bento/ubuntu-24.04", windows: false },
+}.freeze
+
+LINUX_PREP = <<~SH
+  set -e
+  # Lab only: allow password SSH from the controller over labnet.
+  sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  rm -f /etc/ssh/sshd_config.d/*cloudimg* || true
+  systemctl restart ssh || systemctl restart sshd
+SH
+
+WINDOWS_PREP = <<~PS
+  Get-NetConnectionProfile | Where-Object NetworkCategory -eq 'Public' | Set-NetConnectionProfile -NetworkCategory Private
+  New-NetFirewallRule -DisplayName 'WinRM HTTP labnet' -Direction Inbound -Protocol TCP -LocalPort 5985 -Action Allow -Profile Any -ErrorAction SilentlyContinue | Out-Null
+PS
+
+CONTROLLER_PREP = <<~SH
+  set -e
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q
+  apt-get install -y -q python3-venv sshpass
+  if [ ! -x /opt/ansible/bin/ansible-playbook ]; then
+    python3 -m venv /opt/ansible
+    /opt/ansible/bin/pip install -q -r /vagrant/requirements.txt
+  fi
+  for b in ansible ansible-playbook ansible-galaxy ansible-vault ansible-inventory ansible-config; do
+    ln -sf /opt/ansible/bin/$b /usr/local/bin/$b
+  done
+  sudo -u vagrant ansible-galaxy collection install -r /vagrant/ansible/requirements.yml -p /vagrant/ansible/collections
+SH
+
+Vagrant.configure("2") do |config|
+  config.vm.boot_timeout = 1800
+
+  BOXES.each do |name, spec|
+    size = SIZES.fetch(name)
+    next unless size.fetch("enabled")
+
+    config.vm.define name do |m|
+      m.vm.box      = spec[:box]
+      m.vm.hostname = name
+      m.vm.network "private_network",
+                   ip: MACHINES.fetch(name).fetch("ip"),
+                   netmask: "255.255.255.0",
+                   virtualbox__intnet: LABNET
+
+      m.vm.provider "virtualbox" do |v|
+        v.name         = "homelab-cyber-#{name}"
+        v.memory       = size.fetch("memory")
+        v.cpus         = size.fetch("cores")
+        v.linked_clone = true
+        v.gui          = false
+      end
+
+      m.vm.provider "vmware_desktop" do |v|
+        v.vmx["displayName"] = "homelab-cyber-#{name}"
+        v.vmx["memsize"]     = size.fetch("memory").to_s
+        v.vmx["numvcpus"]    = size.fetch("cores").to_s
+        v.linked_clone       = true
+        v.gui                = false
+      end
+
+      if spec[:windows]
+        m.vm.communicator   = "winrm"
+        m.winrm.username    = "vagrant"
+        m.winrm.password    = "vagrant"
+        m.winrm.retry_limit = 60
+        m.vm.synced_folder ".", "/vagrant", disabled: true
+        m.vm.provision "shell", inline: WINDOWS_PREP, privileged: true
+      else
+        m.vm.synced_folder ".", "/vagrant", disabled: true unless name == "ubuntu"
+        m.vm.provision "shell", inline: LINUX_PREP
+      end
+
+      next unless name == "ubuntu"
+
+      # Controller: repo mounted read-mostly (fmode 664 so Ansible never treats .vault-pass as a script).
+      m.vm.synced_folder ROOT, "/vagrant", mount_options: ["dmode=775", "fmode=664"]
+      m.vm.provision "shell", inline: CONTROLLER_PREP
+      m.vm.provision "ansible_local" do |a|
+        a.install           = false
+        a.provisioning_path = "/vagrant/ansible"
+        a.config_file       = "/vagrant/ansible/ansible.cfg"
+        a.playbook          = "site.yml"
+        a.inventory_path    = "inventory/laptop.yml"
+        a.limit             = SIZES.fetch("win11").fetch("enabled") ? "all" : "all:!win11"
+        a.extra_vars        = { lab_profile: PROFILE }
+        a.compatibility_mode = "2.0"
+      end
+    end
+  end
+end

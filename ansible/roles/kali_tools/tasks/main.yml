@@ -1,0 +1,32 @@
+---
+- name: Preseed Wireshark to allow non-root capture
+  ansible.builtin.debconf:
+    name: wireshark-common
+    question: wireshark-common/install-setuid
+    value: "true"
+    vtype: boolean
+
+- name: Install Nmap, Wireshark, Burp Suite Community, Metasploit
+  ansible.builtin.apt:
+    name: "{{ kali_tools_packages }}"
+    state: present
+    update_cache: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Let the lab user capture packets
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: wireshark
+    append: true
+
+- name: PostgreSQL for the Metasploit database
+  ansible.builtin.systemd_service:
+    name: postgresql
+    enabled: true
+    state: started
+
+- name: Initialise the Metasploit database
+  ansible.builtin.command:
+    cmd: msfdb init
+    creates: /usr/share/metasploit-framework/config/database.yml

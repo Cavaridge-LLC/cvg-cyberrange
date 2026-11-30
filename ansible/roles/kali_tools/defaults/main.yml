@@ -1,0 +1,7 @@
+---
+kali_tools_packages:
+  - nmap
+  - wireshark
+  - burpsuite
+  - metasploit-framework
+  - postgresql
