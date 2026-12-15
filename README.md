@@ -1,5 +1,11 @@
 # cvg-cyberrange
 
+Build an isolated cybersecurity home lab (Active Directory, Wazuh SIEM, Kali, OPNsense) from code, on Proxmox VE or a laptop.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Terraform](https://img.shields.io/badge/terraform-%E2%89%A51.6-7B42BC?logo=terraform&logoColor=white)](terraform/proxmox)
+[![Ansible](https://img.shields.io/badge/ansible--core-2.16%2B-EE0000?logo=ansible&logoColor=white)](ansible)
+
 Infrastructure as code for an isolated cybersecurity home lab: an Active Directory domain, Windows and Linux targets, a Wazuh SIEM and a Kali attacker, all behind an OPNsense firewall with no route to your home network.
 
 Two ways to run it, one set of Ansible roles:
@@ -16,21 +22,16 @@ Two ways to run it, one set of Ansible roles:
 
 ## What gets built
 
-```
-                 home LAN / internet
-                         |
-                     [ vmbr0 ]                      (Path B: per-VM NAT, unplugged by make seal-laptop)
-                         |
-                 WAN  fw01-opnsense  10.10.10.1
-                 LAN     |
-   ===================[ vmbr1 / labnet ]  10.10.10.0/24, no physical uplink
-     |            |            |             |             |
-   dc01         win11        ubuntu        wazuh          kali
- 10.10.10.10  10.10.10.20  10.10.10.30   10.10.10.40    10.10.10.50
- WS2022 DC    Win11 Ent    Ubuntu 24.04  Wazuh AIO      Kali rolling
- lab.local    domain-joined target       manager,       Nmap, Wireshark,
- DNS          Wireshark    + agent       indexer,       Burp Suite CE,
- + agent      + agent                    dashboard      Metasploit
+```mermaid
+flowchart TB
+    net["Home LAN / internet"] --- wan["vmbr0 (Path B: per-VM NAT, unplugged by make seal-laptop)"]
+    wan --- fw["fw01-opnsense<br/>WAN | LAN 10.10.10.1<br/>blocks lab to RFC1918"]
+    fw --- lab["vmbr1 / labnet<br/>10.10.10.0/24, no physical uplink"]
+    lab --- dc01["dc01 10.10.10.10<br/>WS2022 DC, lab.local DNS<br/>+ Wazuh agent"]
+    lab --- win11["win11 10.10.10.20<br/>Win11 Ent, domain-joined<br/>Wireshark + agent"]
+    lab --- ubuntu["ubuntu 10.10.10.30<br/>Ubuntu 24.04 target<br/>+ agent"]
+    lab --- wazuh["wazuh 10.10.10.40<br/>Wazuh AIO: manager,<br/>indexer, dashboard"]
+    lab --- kali["kali 10.10.10.50<br/>Kali rolling: Nmap, Wireshark,<br/>Burp Suite CE, Metasploit"]
 ```
 
 | VM | OS | Role | Ansible role(s) |
@@ -173,3 +174,17 @@ scripts/                   secrets, ISO lookup, Proxmox bootstrap, OPNsense rend
 docs/                      requirements, OPNsense import, troubleshooting
 LAB-JOURNAL.md             template for documenting experiments
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and run `make validate lint` before you open a pull request. Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE), copyright (c) 2026 Cavaridge, LLC.
+
+Third-party tools installed or downloaded by this project (including Proxmox VE, OPNsense, Wazuh, Kali Linux, Ubuntu, Packer, Terraform, Ansible, Vagrant and their plugins and collections) keep their own licenses. Windows Server and Windows 11 evaluation images are licensed by Microsoft under their evaluation terms. This repository does not include or redistribute any of these images or tools; you download them from their publishers.
+
+## Disclaimer
+
+For education in an isolated lab only. Test only systems you own or are authorized to assess. The lab contains deliberately weak accounts and services; never connect it to a production network or reuse its images or passwords elsewhere. This software is provided as is, without warranty of any kind, as stated in the [license](LICENSE).
