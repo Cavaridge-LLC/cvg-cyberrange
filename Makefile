@@ -4,6 +4,7 @@
 #   make destroy-proxmox         remove lab VMs and the lab bridge (templates kept)
 #   make laptop                  Path B: vagrant up + Ansible from inside the lab
 #   make destroy-laptop
+#   make snapshot-proxmox|snapshot-laptop  snapshot every lab VM (SNAPSHOT=baseline); restore-* rolls back
 # PROFILE=full|lite overrides LAB_PROFILE from .env.
 
 SHELL := /bin/bash
@@ -27,6 +28,11 @@ TF_DIR         := terraform/proxmox
 ANSIBLE_DIR    := ansible
 VAGRANT_CWD    := $(CURDIR)/vagrant
 export VAGRANT_CWD
+
+# Snapshots: name used by the snapshot-*/restore-* targets, and the lab VM ids from config/profiles.yml.
+SNAPSHOT       ?= baseline
+LAB_VMIDS      := $(shell sed -n 's/.*vmid: *\([0-9][0-9]*\).*/\1/p' config/profiles.yml)
+PVE_SNAPSHOT    = $(if $(filter jump,$(LAB_ACCESS)),ssh $(PROXMOX_SSH) 'bash -s --' < scripts/proxmox-snapshot.sh,./scripts/proxmox-snapshot.sh)
 
 PACKER_ENV = \
   PKR_VAR_proxmox_url="https://$(PROXMOX_HOST):8006/api2/json" \
@@ -67,7 +73,8 @@ PACKER_EXCEPT = $(if $(filter lite,$(PROFILE)),-except=windows.proxmox-iso.win11
 .PHONY: help init deps secrets check-proxmox resolve-isos packer-proxmox tf-proxmox \
         opnsense-config opnsense-serve wait-gateway tunnel-proxmox ansible-proxmox proxmox \
         seal-proxmox destroy-proxmox purge-templates laptop seal-laptop unseal-laptop \
-        destroy-laptop lint validate
+        destroy-laptop snapshot-name snapshot-proxmox restore-proxmox snapshots-proxmox \
+        snapshot-laptop restore-laptop snapshots-laptop lint validate
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -152,6 +159,28 @@ unseal-laptop: ## Replug NAT adapters (for updates)
 
 destroy-laptop: ## Destroy all laptop VMs
 	LAB_PROFILE=$(PROFILE) vagrant destroy -f
+
+# ---------------------------------------------------------------- snapshots (both paths)
+snapshot-name:
+	@[[ "$(SNAPSHOT)" =~ ^[A-Za-z][A-Za-z0-9_-]{1,39}$$ ]] || { echo "SNAPSHOT must start with a letter, then letters, digits, - or _ (2 to 40 characters)" >&2; exit 1; }
+
+snapshot-proxmox: snapshot-name ## Snapshot every Path A lab VM, OPNsense included (SNAPSHOT=baseline)
+	$(PVE_SNAPSHOT) take $(SNAPSHOT) $(LAB_VMIDS)
+
+restore-proxmox: snapshot-name ## Roll every Path A lab VM back to SNAPSHOT and start it
+	$(PVE_SNAPSHOT) restore $(SNAPSHOT) $(LAB_VMIDS)
+
+snapshots-proxmox: ## List Path A lab VM snapshots
+	$(PVE_SNAPSHOT) list $(LAB_VMIDS)
+
+snapshot-laptop: snapshot-name ## Snapshot every Path B VM (VirtualBox, SNAPSHOT=baseline)
+	./scripts/laptop-snapshot.sh take $(SNAPSHOT)
+
+restore-laptop: snapshot-name ## Roll every Path B VM back to SNAPSHOT and start it
+	./scripts/laptop-snapshot.sh restore $(SNAPSHOT)
+
+snapshots-laptop: ## List Path B VM snapshots
+	./scripts/laptop-snapshot.sh list
 
 # ---------------------------------------------------------------- quality
 lint: ## yamllint, ansible-lint, shellcheck, packer fmt, terraform fmt

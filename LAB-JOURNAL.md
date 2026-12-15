@@ -11,7 +11,7 @@ Copy this file per experiment (for example `journal/2026-12-01-kerberoast.md`). 
 | Objective | What question am I answering? |
 | ATT&CK technique(s) | e.g. T1046 Network Service Discovery |
 | Lab profile | full / lite |
-| Snapshot taken before | yes / no, name: |
+| Snapshot taken before | yes / no, name: (`make snapshot-proxmox SNAPSHOT=name` or `make snapshot-laptop SNAPSHOT=name`) |
 
 ## Scope and authorization
 
@@ -58,6 +58,6 @@ What I changed from the baseline build (accounts, services, policies, tools).
 
 ## Cleanup
 
-- [ ] Reverted to snapshot or rebuilt
+- [ ] Reverted to snapshot (`make restore-proxmox SNAPSHOT=name` or `make restore-laptop SNAPSHOT=name`) or rebuilt
 - [ ] Test accounts / payloads removed
 - [ ] Notes and captures filed
