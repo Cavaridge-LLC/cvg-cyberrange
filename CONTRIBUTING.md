@@ -14,6 +14,7 @@ Thanks for helping improve cvg-cyberrange.
    ```
 
    This runs `packer validate`, `terraform validate`, `ansible-playbook --syntax-check`, `yamllint`, `ansible-lint`, `shellcheck`, `packer fmt`, `terraform fmt` and, when Vagrant is installed, `vagrant validate`.
+   CI runs the same checks on every pull request, so a red check means one of them failed.
 5. Update the README or `docs/` when you change behavior, a variable or a step.
 
 ## Pull requests

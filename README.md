@@ -2,6 +2,7 @@
 
 Build an isolated cybersecurity home lab (Active Directory, Wazuh SIEM, Kali, OPNsense) from code, on Proxmox VE or a laptop.
 
+[![CI](https://github.com/Cavaridge-LLC/cvg-cyberrange/actions/workflows/ci.yml/badge.svg)](https://github.com/Cavaridge-LLC/cvg-cyberrange/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Terraform](https://img.shields.io/badge/terraform-%E2%89%A51.6-7B42BC?logo=terraform&logoColor=white)](terraform/proxmox)
 [![Ansible](https://img.shields.io/badge/ansible--core-2.16%2B-EE0000?logo=ansible&logoColor=white)](ansible)
@@ -113,6 +114,24 @@ VMware Workstation: set `VAGRANT_PROVIDER=vmware_desktop` in `.env`. `seal-lapto
 
 The `ubuntu` VM is created last and runs the same `ansible/site.yml` against the other VMs over `labnet`, so the host OS does not need Ansible.
 
+## Snapshots
+
+Take a snapshot once the lab is built and sealed, then roll back to it after each exercise.
+
+```bash
+make snapshot-proxmox                          # or make snapshot-laptop; name defaults to "baseline"
+make snapshot-laptop SNAPSHOT=pre-kerberoast   # any name: letters, digits, - and _
+make snapshots-proxmox                         # list (or make snapshots-laptop)
+make restore-proxmox                           # every VM back to "baseline" and started (or make restore-laptop)
+```
+
+- Every lab VM moves together, OPNsense included. Restore the whole lab, not one VM: win11's machine account password drifts away from the DC's copy if only one of them goes back.
+- Running VMs are snapshotted with their memory, so a restore comes back running. The scripts check every VM before changing any, so a missing or duplicate name stops the command before anything happens.
+- Path A needs VM storage that supports snapshots (LVM-thin, ZFS, Ceph RBD or qcow2 on directory storage). Plain LVM does not.
+- Path B is VirtualBox only, like `seal-laptop`. On VMware use the snapshot manager or `vagrant snapshot`. Run `make seal-laptop` again after a restore to be sure the NAT adapters are unplugged.
+- Snapshots use disk. Delete old ones with `qm delsnapshot <vmid> <name>` on the Proxmox host or `VBoxManage snapshot <vm> delete <name>`.
+- A snapshot does not reset the Windows evaluation clock.
+
 ## Credentials
 
 Nothing is hardcoded. `make init` runs `scripts/init-secrets.sh`, which:
@@ -169,7 +188,7 @@ The expected alerts are from the stock Wazuh ruleset and not yet confirmed on a 
 
 ## Validation status
 
-Checked offline in CI-style runs (no VMs started): `packer validate` and `packer fmt`, `terraform validate` and `terraform fmt`, `ansible-playbook --syntax-check`, `ansible-lint` (production profile), `yamllint`, `shellcheck`, Ruby syntax and a dry evaluation of the Vagrantfile. Not yet exercised against real hardware: unattended installs, the OPNsense import, and the Ansible runs. Run `make validate lint` after changes. Expect to tune boot commands once on first build (docs/TROUBLESHOOTING.md).
+[CI](.github/workflows/ci.yml) runs `make lint validate` on every pull request and every push to `main`, with no VMs started: `packer validate` and `packer fmt`, `terraform validate` and `terraform fmt`, `ansible-playbook --syntax-check`, `ansible-lint` (production profile), `yamllint`, `shellcheck` and `vagrant validate`. Not yet exercised against real hardware: unattended installs, the OPNsense import, and the Ansible runs. Run `make validate lint` after changes. Expect to tune boot commands once on first build (docs/TROUBLESHOOTING.md).
 
 ## Layout
 
