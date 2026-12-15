@@ -4,4 +4,9 @@ kali_tools_packages:
   - wireshark
   - burpsuite
   - metasploit-framework
+  # Used by scenarios/: Kerberoasting and password spraying
+  - impacket-scripts
+  - netexec
+  - hashcat
+  - hydra
   - postgresql

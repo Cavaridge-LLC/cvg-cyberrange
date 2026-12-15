@@ -6,7 +6,7 @@
     value: "true"
     vtype: boolean
 
-- name: Install Nmap, Wireshark, Burp Suite Community, Metasploit
+- name: Install the attacker tools (Nmap, Wireshark, Burp Suite Community, Metasploit, Impacket, NetExec, hashcat, Hydra)
   ansible.builtin.apt:
     name: "{{ kali_tools_packages }}"
     state: present
