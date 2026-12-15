@@ -13,7 +13,7 @@ Thanks for helping improve cvg-cyberrange.
    make validate lint
    ```
 
-   This runs `packer validate`, `terraform validate`, `ansible-playbook --syntax-check`, `yamllint`, `ansible-lint`, `shellcheck`, `packer fmt` and `terraform fmt`.
+   This runs `packer validate`, `terraform validate`, `ansible-playbook --syntax-check`, `yamllint`, `ansible-lint`, `shellcheck`, `packer fmt`, `terraform fmt` and, when Vagrant is installed, `vagrant validate`.
 5. Update the README or `docs/` when you change behavior, a variable or a step.
 
 ## Pull requests

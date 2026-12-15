@@ -167,4 +167,4 @@ validate: ## Offline validation (no hypervisor needed)
 	cd $(TF_DIR) && terraform init -backend=false -input=false >/dev/null && terraform validate
 	@[[ -f .vault-pass ]] || printf 'syntax-check-only\n' > /tmp/cvg-cyberrange-vp
 	cd $(ANSIBLE_DIR) && ANSIBLE_VAULT_PASSWORD_FILE=$$([[ -f ../.vault-pass ]] && echo ../.vault-pass || echo /tmp/cvg-cyberrange-vp) ansible-playbook -i inventory/laptop.yml site.yml --syntax-check
-	@if command -v vagrant >/dev/null; then vagrant validate; else echo "vagrant not installed: skipped vagrant validate"; fi
+	@if command -v vagrant >/dev/null; then vagrant validate --ignore-provider; else echo "vagrant not installed: skipped vagrant validate"; fi
