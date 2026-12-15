@@ -2,6 +2,7 @@
 
 Build an isolated cybersecurity home lab (Active Directory, Wazuh SIEM, Kali, OPNsense) from code, on Proxmox VE or a laptop.
 
+[![CI](https://github.com/Cavaridge-LLC/cvg-cyberrange/actions/workflows/ci.yml/badge.svg)](https://github.com/Cavaridge-LLC/cvg-cyberrange/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Terraform](https://img.shields.io/badge/terraform-%E2%89%A51.6-7B42BC?logo=terraform&logoColor=white)](terraform/proxmox)
 [![Ansible](https://img.shields.io/badge/ansible--core-2.16%2B-EE0000?logo=ansible&logoColor=white)](ansible)
@@ -159,7 +160,7 @@ The ten steps from the lab plan, and where each one lives here.
 
 ## Validation status
 
-Checked offline in CI-style runs (no VMs started): `packer validate` and `packer fmt`, `terraform validate` and `terraform fmt`, `ansible-playbook --syntax-check`, `ansible-lint` (production profile), `yamllint`, `shellcheck`, Ruby syntax and a dry evaluation of the Vagrantfile. Not yet exercised against real hardware: unattended installs, the OPNsense import, and the Ansible runs. Run `make validate lint` after changes. Expect to tune boot commands once on first build (docs/TROUBLESHOOTING.md).
+[CI](.github/workflows/ci.yml) runs `make lint validate` on every pull request and every push to `main`, with no VMs started: `packer validate` and `packer fmt`, `terraform validate` and `terraform fmt`, `ansible-playbook --syntax-check`, `ansible-lint` (production profile), `yamllint`, `shellcheck` and `vagrant validate`. Not yet exercised against real hardware: unattended installs, the OPNsense import, and the Ansible runs. Run `make validate lint` after changes. Expect to tune boot commands once on first build (docs/TROUBLESHOOTING.md).
 
 ## Layout
 
