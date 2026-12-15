@@ -42,7 +42,7 @@ flowchart TB
 | win11 | Windows 11 Enterprise Eval | Domain-joined target, Wireshark | `win_member`, `wazuh_agent` |
 | ubuntu | Ubuntu 24.04 | Target with Apache, SSH, FTP, MariaDB | `ubuntu_target`, `wazuh_agent` |
 | wazuh | Ubuntu 24.04 | Wazuh single-node all-in-one SIEM | `wazuh_manager` |
-| kali | Kali rolling | Attacker: Nmap, Wireshark, Burp Suite Community, Metasploit | `kali_tools` |
+| kali | Kali rolling | Attacker: Nmap, Wireshark, Burp Suite Community, Metasploit, Impacket, NetExec, hashcat, Hydra | `kali_tools` |
 
 pfSense works as an alternative firewall with the same topology (WAN on the uplink, LAN on the lab bridge, block lab to RFC1918, allow lab to internet). The rendered `config.xml` is OPNsense-only; on pfSense, create the same four rules by hand.
 
@@ -165,7 +165,7 @@ The ten steps from the lab plan, and where each one lives here.
 | 7 | Capture traffic with Wireshark | Installed on Kali and win11 (Npcap needs one click on Windows, see docs/TROUBLESHOOTING.md) |
 | 8 | Scan with Nmap, authorized targets only | From Kali against `10.10.10.0/24` only |
 | 9 | Test only inside the lab | OPNsense blocks lab to RFC1918; `seal-*` targets remove remaining paths |
-| 10 | Document findings | Copy `LAB-JOURNAL.md` per experiment |
+| 10 | Document findings | Copy `LAB-JOURNAL.md` per experiment; start with the exercises in [`scenarios/`](scenarios/README.md) |
 
 ## Safety
 
@@ -175,6 +175,16 @@ The ten steps from the lab plan, and where each one lives here.
 - WinRM runs over HTTP with Basic auth enabled for Packer. That is acceptable only on this isolated network.
 - Practice accounts and the `svc_sql` SPN are deliberately weak targets. Never reuse these images or passwords outside the lab.
 - Windows evaluations expire: Server 2022 after 180 days, Windows 11 Enterprise after 90. Rebuild with `make destroy-proxmox && make proxmox`.
+
+## Starter scenarios
+
+Three worked exercises in [`scenarios/`](scenarios/README.md), each mapped to MITRE ATT&CK with the Wazuh alerts to look for:
+
+1. [Network discovery](scenarios/01-network-discovery.md) (T1046)
+2. [Kerberoasting `svc_sql`](scenarios/02-kerberoasting.md) (T1558.003)
+3. [Password spraying](scenarios/03-password-spraying.md) (T1110.003)
+
+The expected alerts are from the stock Wazuh ruleset and not yet confirmed on a real build; each exercise marks them UNVERIFIED and includes a local rule to fill the likely gap.
 
 ## Validation status
 
@@ -191,6 +201,7 @@ vagrant/Vagrantfile        Path B
 opnsense/config.xml.tmpl   firewall policy template
 scripts/                   secrets, ISO lookup, Proxmox bootstrap, OPNsense render, helpers
 docs/                      requirements, OPNsense import, troubleshooting
+scenarios/                 starter exercises: network discovery, Kerberoasting, password spraying
 LAB-JOURNAL.md             template for documenting experiments
 ```
 
