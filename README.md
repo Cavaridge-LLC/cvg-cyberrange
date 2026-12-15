@@ -21,6 +21,19 @@ Two ways to run it, one set of Ansible roles:
 | Best for | An always-on lab, snapshots, more RAM | Trying it out, travel, no spare hardware |
 | First build time | 2 to 4 hours (template builds) | 1 to 2 hours (box downloads) |
 
+## Start here
+
+New to the lab? Read these in order.
+
+| # | Read | For |
+|---|---|---|
+| 1 | [Getting started](docs/GETTING-STARTED.md) | Pick a path, build the lab, check it works, run your first exercise |
+| 2 | [Starter scenarios](scenarios/README.md) | Three worked attacks with the Wazuh alerts to look for |
+| 3 | [How it works](docs/HOW-IT-WORKS.md) | Network and isolation, the build pipeline, and how to change things |
+| 4 | [Requirements](docs/REQUIREMENTS.md), [OPNsense import](docs/OPNSENSE.md), [Troubleshooting](docs/TROUBLESHOOTING.md) | Reference while you build |
+
+> **Status:** everything passes the offline checks in CI, but the full build has not yet been run end to end on real hardware. Expect to tune something on your first build, and please open an issue with what you hit.
+
 ## What gets built
 
 ```mermaid
@@ -200,7 +213,7 @@ ansible/                   site.yml, roles: ad_dc, win_member, wazuh_manager, wa
 vagrant/Vagrantfile        Path B
 opnsense/config.xml.tmpl   firewall policy template
 scripts/                   secrets, ISO lookup, Proxmox bootstrap, OPNsense render, helpers
-docs/                      requirements, OPNsense import, troubleshooting
+docs/                      getting started, how it works, requirements, OPNsense import, troubleshooting
 scenarios/                 starter exercises: network discovery, Kerberoasting, password spraying
 LAB-JOURNAL.md             template for documenting experiments
 ```

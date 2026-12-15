@@ -37,8 +37,8 @@ SSD storage strongly recommended. CPU virtualization (VT-x/AMD-V) must be enable
 | Tool | Path | Version tested in validation |
 |---|---|---|
 | Proxmox VE | A | 8.x or 9.x |
-| Packer + proxmox plugin | A | 1.11, plugin 1.2.4 |
-| Terraform + bpg/proxmox | A | 1.9, provider 0.124 |
+| Packer + proxmox plugin | A | 1.16.3 in CI (1.11 earlier), plugin 1.2.x |
+| Terraform + bpg/proxmox | A | 1.17.3 in CI (1.9 earlier), provider 0.124 |
 | xorriso | A | any (Packer builds the unattend CD) |
 | sshpass | A | any (password SSH to Linux VMs) |
 | VirtualBox | B | 7.x |
