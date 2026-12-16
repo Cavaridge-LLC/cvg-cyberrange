@@ -56,7 +56,7 @@ To look: Wazuh dashboard, Threat Hunting, filter `data.srcip: 10.10.10.50`, time
 
 - Which hosts and services did you find, and did any surprise you?
 - Which scan step produced alerts, and on which agent?
-- Detection gap: the Windows hosts and the firewall saw the scan but Wazuh did not. Next experiment: send OPNsense firewall logs to Wazuh over syslog, rerun step 2 and compare.
+- Detection gap: the Windows hosts saw the scan but Wazuh did not. OPNsense logs reach Wazuh once you set up the syslog target ([OPNSENSE.md](../docs/OPNSENSE.md#send-firewall-logs-to-wazuh)), but traffic between lab VMs never passes through the firewall, so only a scan of 10.10.10.1 itself can show up there. Next experiment: a network sensor such as Suricata or Zeek watching the lab bridge.
 
 ## Cleanup
 

@@ -1,0 +1,42 @@
+---
+- name: Sysmon folder
+  ansible.windows.win_file:
+    path: "{{ sysmon_dir }}"
+    state: directory
+
+- name: Download Sysmon from Sysinternals
+  ansible.windows.win_get_url:
+    url: "{{ sysmon_zip_url }}"
+    dest: '{{ sysmon_dir }}\Sysmon.zip'
+    force: false
+
+- name: Unpack Sysmon
+  ansible.windows.win_shell: Expand-Archive -Path '{{ sysmon_dir }}\Sysmon.zip' -DestinationPath '{{ sysmon_dir }}' -Force
+  args:
+    creates: '{{ sysmon_dir }}\Sysmon64.exe'
+
+- name: Download the pinned sysmon-modular config
+  ansible.windows.win_get_url:
+    url: "{{ sysmon_config_url }}"
+    dest: '{{ sysmon_dir }}\sysmonconfig.xml'
+    checksum: "{{ sysmon_config_sha256 }}"
+    checksum_algorithm: sha256
+  register: sysmon_config
+
+- name: Look for the Sysmon service
+  ansible.windows.win_service_info:
+    name: Sysmon64
+  register: sysmon_service
+
+# -accepteula accepts the Sysinternals license on this lab VM (see README, License).
+- name: Install Sysmon with the config
+  ansible.windows.win_command:
+    argv: ['{{ sysmon_dir }}\Sysmon64.exe', -accepteula, -i, '{{ sysmon_dir }}\sysmonconfig.xml']
+  when: not sysmon_service.exists
+  changed_when: true
+
+- name: Reload the config when it changes
+  ansible.windows.win_command:
+    argv: ['{{ sysmon_dir }}\Sysmon64.exe', -c, '{{ sysmon_dir }}\sysmonconfig.xml']
+  when: sysmon_service.exists and sysmon_config is changed
+  changed_when: true

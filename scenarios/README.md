@@ -21,7 +21,9 @@ Run them in order: scenario 1 finds the hosts and services the other two use.
 
 Nothing here has been run on a real build yet. Rule ids and event fields marked **UNVERIFIED** come from the stock Wazuh ruleset and Windows auditing defaults as documented, not from this lab. Record what you actually see in your journal; a missing alert is a finding, not a failure.
 
-Wazuh only stores events that match a rule at level 3 or higher. If an event you expect is not in the dashboard, check the raw log on the host first, then write a local rule. Local rules go in `/var/ossec/etc/rules/local_rules.xml` on the `wazuh` VM (ids 100000 and up), followed by `sudo systemctl restart wazuh-manager`.
+Wazuh only stores events that match a rule at level 3 or higher. If an event you expect is not in the dashboard, check the raw log on the host first, then write a rule. The build installs this lab's own rules in `/var/ossec/etc/rules/cyberrange_rules.xml` (ids 100100 to 100199). Put your own in `/var/ossec/etc/rules/local_rules.xml` (ids 100000 and up) and run `sudo systemctl restart wazuh-manager`.
+
+The build also sends extra logs to Wazuh: Sysmon from dc01 and win11, and Apache, vsftpd and auditd from ubuntu.
 
 ## After every scenario
 

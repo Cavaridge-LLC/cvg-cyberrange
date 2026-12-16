@@ -33,6 +33,12 @@
   roles:
     - kali_tools
 
+- name: Sysmon on Windows hosts
+  hosts: dc:win_members
+  vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]
+  roles:
+    - sysmon
+
 - name: Wazuh agents
   hosts: dc:win_members:ubuntu_targets
   vars_files: ["{{ playbook_dir }}/../config/profiles.yml"]

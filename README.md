@@ -51,8 +51,8 @@ flowchart TB
 | VM | OS | Role | Ansible role(s) |
 |---|---|---|---|
 | fw01-opnsense | OPNsense | Lab gateway; blocks lab to RFC1918, allows lab to internet | (config.xml, see docs/OPNSENSE.md) |
-| dc01 | Windows Server 2022 Std Eval | AD DS + DNS for `lab.local`, practice users | `ad_dc`, `wazuh_agent` |
-| win11 | Windows 11 Enterprise Eval | Domain-joined target, Wireshark | `win_member`, `wazuh_agent` |
+| dc01 | Windows Server 2022 Std Eval | AD DS + DNS for `lab.local`, practice users, Sysmon | `ad_dc`, `sysmon`, `wazuh_agent` |
+| win11 | Windows 11 Enterprise Eval | Domain-joined target, Wireshark, Sysmon | `win_member`, `sysmon`, `wazuh_agent` |
 | ubuntu | Ubuntu 24.04 | Target with Apache, SSH, FTP, MariaDB | `ubuntu_target`, `wazuh_agent` |
 | wazuh | Ubuntu 24.04 | Wazuh single-node all-in-one SIEM | `wazuh_manager` |
 | kali | Kali rolling | Attacker: Nmap, Wireshark, Burp Suite Community, Metasploit, Impacket, NetExec, hashcat, Hydra | `kali_tools` |
@@ -226,7 +226,7 @@ Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) fi
 
 This project is licensed under the [MIT License](LICENSE), copyright (c) 2026 Cavaridge, LLC.
 
-Third-party tools installed or downloaded by this project (including Proxmox VE, OPNsense, Wazuh, Kali Linux, Ubuntu, Packer, Terraform, Ansible, Vagrant and their plugins and collections) keep their own licenses. Windows Server and Windows 11 evaluation images are licensed by Microsoft under their evaluation terms. This repository does not include or redistribute any of these images or tools; you download them from their publishers.
+Third-party tools installed or downloaded by this project (including Proxmox VE, OPNsense, Wazuh, Kali Linux, Ubuntu, Packer, Terraform, Ansible, Vagrant and their plugins and collections, Sysinternals Sysmon and the sysmon-modular configuration) keep their own licenses. The `sysmon` role accepts the Sysinternals license on the lab's Windows VMs when it installs Sysmon. Windows Server and Windows 11 evaluation images are licensed by Microsoft under their evaluation terms. This repository does not include or redistribute any of these images or tools; you download them from their publishers.
 
 ## Disclaimer
 

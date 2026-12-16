@@ -1,0 +1,8 @@
+---
+# Sysinternals Sysmon with the sysmon-modular "balanced" config (MIT license, Olaf Hartong).
+# The config is pinned to one release and checked by SHA-256: bump both together.
+sysmon_zip_url: https://download.sysinternals.com/files/Sysmon.zip
+sysmon_config_release: configs-a45dedb13a43
+sysmon_config_url: "https://github.com/olafhartong/sysmon-modular/releases/download/{{ sysmon_config_release }}/sysmonconfig.xml"
+sysmon_config_sha256: 64bec37ba849c5f2934a55d2a29e7ddfae46a30d56f7f2908d1f8a454898797e
+sysmon_dir: 'C:\Tools\Sysmon'

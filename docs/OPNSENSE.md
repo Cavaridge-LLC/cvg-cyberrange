@@ -35,6 +35,16 @@ There is no maintained Vagrant box for OPNsense, so import it by hand if you wan
 
 Without OPNsense, Path B still works: each VM reaches the internet through its own NAT adapter during provisioning, and `make seal-laptop` unplugs those adapters afterwards.
 
+## Send firewall logs to Wazuh
+
+The Wazuh manager listens for syslog from the firewall on UDP 514 (set up by the `wazuh_manager` role). Point OPNsense at it once, from Kali's browser at `https://10.10.10.1`:
+
+1. System > Settings > Logging, Remote tab (older versions: System > Settings > Logging / targets).
+2. Add a destination: Transport `UDP(4)`, Applications `filter (filterlog)`, Levels all, Hostname `10.10.10.40`, Port `514`. Save and Apply.
+3. In the Wazuh dashboard, Threat Hunting, filter `location: 10.10.10.1`: blocked lab traffic should appear within a minute.
+
+Wazuh ships decoders for pfSense `filterlog` lines, which OPNsense also writes; whether they parse OPNsense's lines in this lab is not yet confirmed. Traffic between lab VMs is switched on the lab bridge and never reaches the firewall, so these logs show the lab's way out (and blocked attempts to reach your network), not scans inside the lab.
+
 ## Policy in config.xml
 
 Rules on the LAN (lab) interface, top to bottom:

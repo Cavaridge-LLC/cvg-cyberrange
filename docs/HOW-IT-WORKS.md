@@ -71,12 +71,13 @@ Ansible runs on your workstation. With `LAB_ACCESS=jump` (default) it reaches Li
 
 | Order | Role | Hosts | Does |
 |---|---|---|---|
-| 1 | `wazuh_manager` | wazuh | Wazuh all-in-one installer (manager, indexer, dashboard), sizes the indexer heap per profile, copies the dashboard password to `ansible/artifacts/` |
+| 1 | `wazuh_manager` | wazuh | Wazuh all-in-one installer (manager, indexer, dashboard), sizes the indexer heap per profile, copies the dashboard password to `ansible/artifacts/`. Installs the lab's detection rules, a shared agent config (extra log sources) and a syslog listener for OPNsense |
 | 2 | `ad_dc` | dc01 | Promotes the `lab.local` forest with DNS, sets forwarders, creates the `Lab` OU, the `Lab Helpdesk` group, users `jdoe`, `asmith`, `svc_sql`, and the `svc_sql` SPN |
 | 3 | `win_member` | win11 | Points DNS at the DC, joins the domain, installs Wireshark with Chocolatey |
 | 4 | `ubuntu_target` | ubuntu | Apache with a landing page, OpenSSH, vsftpd, MariaDB, auditd; host firewall off so scans see the services |
 | 5 | `kali_tools` | kali | Nmap, Wireshark, Burp Suite Community, Metasploit (with its database), Impacket, NetExec, hashcat, Hydra |
-| 6 | `wazuh_agent` | dc01, win11, ubuntu | Agent matching the manager's installed version, enrolled with the manager |
+| 6 | `sysmon` | dc01, win11 | Sysinternals Sysmon with a pinned, checksummed sysmon-modular config |
+| 7 | `wazuh_agent` | dc01, win11, ubuntu | Agent matching the manager's installed version, enrolled with the manager |
 
 Every role is idempotent, so rerunning the playbook is the fix for most partial failures.
 
@@ -90,6 +91,9 @@ Every role is idempotent, so rerunning the playbook is the fix for most partial 
 | Services on the Ubuntu target | `ubuntu_target_packages` in `ansible/roles/ubuntu_target/defaults/main.yml` |
 | Wazuh version | `wazuh_install_major` in `ansible/group_vars/all/main.yml`; agents follow the manager |
 | Firewall rules | `opnsense/config.xml.tmpl`, then `make opnsense-config` |
+| Detection rules | `ansible/roles/wazuh_manager/files/cyberrange_rules.xml` (ids 100100 to 100199) |
+| Logs the agents collect | `ansible/roles/wazuh_manager/files/agent.conf` (pushed by the manager to every agent) |
+| Sysmon config | `sysmon_config_release` and `sysmon_config_sha256` in `ansible/roles/sysmon/defaults/main.yml`; change both together |
 | A new VM | 1. `machines` and both `profiles` in `config/profiles.yml`. 2. `vm_catalog` in `terraform/proxmox/main.tf` (template and group). 3. `BOXES` in `vagrant/Vagrantfile`. 4. The group in `ansible/inventory/laptop.yml` and `terraform/proxmox/templates/inventory.yml.tftpl`. 5. A play in `ansible/site.yml` |
 
 Keep every new VM inside `10.10.10.0/24` and off any route to a home or work network.
