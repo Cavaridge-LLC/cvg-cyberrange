@@ -55,5 +55,43 @@
     flat: true
   no_log: true
 
+- name: Shared agent config (Sysmon on Windows; Apache, vsftpd and auditd on Linux)
+  ansible.builtin.copy:
+    src: agent.conf
+    dest: /var/ossec/etc/shared/default/agent.conf
+    owner: wazuh
+    group: wazuh
+    mode: "0660"
+    validate: /var/ossec/bin/verify-agent-conf -f %s
+  notify: Restart wazuh-manager
+
+- name: Detection rules for the starter scenarios
+  ansible.builtin.copy:
+    src: cyberrange_rules.xml
+    dest: /var/ossec/etc/rules/cyberrange_rules.xml
+    owner: wazuh
+    group: wazuh
+    mode: "0660"
+  notify: Restart wazuh-manager
+
+- name: Receive firewall syslog from OPNsense (docs/OPNSENSE.md)
+  ansible.builtin.blockinfile:
+    path: /var/ossec/etc/ossec.conf
+    marker: "<!-- {mark} cvg-cyberrange: OPNsense syslog -->"
+    block: |
+      <ossec_config>
+        <remote>
+          <connection>syslog</connection>
+          <port>514</port>
+          <protocol>udp</protocol>
+          <allowed-ips>{{ network.gateway }}</allowed-ips>
+        </remote>
+      </ossec_config>
+  notify: Restart wazuh-manager
+
+- name: Check that the configuration and rules load
+  ansible.builtin.command: /var/ossec/bin/wazuh-analysisd -t
+  changed_when: false
+
 - name: Flush handlers so the heap change applies now
   ansible.builtin.meta: flush_handlers

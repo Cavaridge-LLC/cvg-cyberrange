@@ -1,0 +1,40 @@
+<!-- Managed by cvg-cyberrange (ansible/roles/wazuh_manager/files/cyberrange_rules.xml).
+     Detections for the starter scenarios. Not yet confirmed on a real build. Ids 100100 to 100199. -->
+<group name="cyberrange,windows,kerberoasting,">
+  <!-- Scenario 2: service ticket for a user account (not a computer account or krbtgt) over RC4. -->
+  <rule id="100100" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
+    <field name="win.eventdata.serviceName" type="pcre2" negate="yes">(\$$|^krbtgt$)</field>
+    <description>Possible Kerberoasting: RC4 service ticket for $(win.eventdata.serviceName) requested by $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+  </rule>
+
+  <!-- Same over AES256: normal traffic in general, worth seeing on a small lab domain. -->
+  <rule id="100101" level="5">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x12$</field>
+    <field name="win.eventdata.serviceName" type="pcre2" negate="yes">(\$$|^krbtgt$)</field>
+    <description>AES service ticket for user account $(win.eventdata.serviceName) requested by $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="cyberrange,windows,password_spray,">
+  <!-- Scenario 3: three failed logons for different accounts from one address within two minutes. -->
+  <rule id="100110" level="10" frequency="3" timeframe="120">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <different_field>win.eventdata.targetUserName</different_field>
+    <description>Possible password spray from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+  </rule>
+</group>

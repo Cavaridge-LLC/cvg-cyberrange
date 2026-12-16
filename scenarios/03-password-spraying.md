@@ -67,7 +67,7 @@ The likely result: Linux raises a brute force alert, Windows shows single failur
 </group>
 ```
 
-Add it to `/var/ossec/etc/rules/local_rules.xml` on the `wazuh` VM, restart the manager and repeat step 2.
+The build installs this rule with the Kerberoasting ones in `/var/ossec/etc/rules/cyberrange_rules.xml`. It is not yet confirmed on a real build: repeat step 2 and check whether it fires.
 
 ## Write it up
 

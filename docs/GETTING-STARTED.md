@@ -112,6 +112,7 @@ Run these before your first exercise. On Path A, open `kali` from the Proxmox co
 | Domain works | `nslookup dc01.lab.local 10.10.10.10` | Answers with 10.10.10.10 |
 | Wazuh dashboard | Browser to `https://10.10.10.40`, user `admin`, password in `ansible/artifacts/wazuh-passwords.txt` | Dashboard loads (accept the self-signed certificate) |
 | Agents reporting | Dashboard, Agents | `dc01`, `win11` and `ubuntu` are Active |
+| Sysmon reaches Wazuh | Dashboard, Threat Hunting, filter `data.win.system.channel: Microsoft-Windows-Sysmon/Operational` | Events from dc01 and win11 |
 | Practice users exist | `nxc smb 10.10.10.10 -u jdoe -p '<AD_USER_PASSWORD from .env>'` | `[+] lab.local\jdoe` |
 | Your LAN is unreachable (Path A) | `ping -c 3 <your home router's IP>` | 100% packet loss |
 

@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: cvg-cyberrange
+  description: "Sysinternals Sysmon with a pinned sysmon-modular config"
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Windows
+      versions: [all]
+dependencies: []

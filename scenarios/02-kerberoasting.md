@@ -49,7 +49,7 @@ The DC logs event **4769** (a Kerberos service ticket was requested) for step 2,
 
 Every logon in the domain produces 4769 events, so the stock ruleset most likely keeps them below the alert threshold and the dashboard shows nothing. That is the expected starting point.
 
-Add a local rule on the `wazuh` VM (`/var/ossec/etc/rules/local_rules.xml`), restart the manager and repeat step 2:
+The build installs this rule on the `wazuh` VM as `/var/ossec/etc/rules/cyberrange_rules.xml` (source: `ansible/roles/wazuh_manager/files/cyberrange_rules.xml`). It is not yet confirmed on a real build, so check whether it fires and tune it if not:
 
 ```xml
 <group name="local,windows,kerberoasting,">
@@ -69,7 +69,7 @@ Add a local rule on the `wazuh` VM (`/var/ossec/etc/rules/local_rules.xml`), res
 
 To find the raw event first: Threat Hunting, filter `data.win.system.eventID: 4769`. If the dashboard has no 4769 events at all, the agent forwards them but no rule stores them; the local rule above is what makes them visible.
 
-Recent Windows updates move domain controllers away from RC4 for accounts without an explicit encryption setting. If your ticket came back as AES256 (`0x12`), the rule above stays silent. Copy it as rule 100101 matching `^0x12$` at a lower level: AES tickets are normal traffic, so the signal is weaker, but on a small domain a service ticket for a user account is still worth seeing. Write down which encryption you got.
+Recent Windows updates move domain controllers away from RC4 for accounts without an explicit encryption setting. If your ticket came back as AES256 (`0x12`), rule 100100 stays silent and rule 100101 fires instead, at level 5: AES tickets are normal traffic, so the signal is weaker, but on a small domain a service ticket for a user account is still worth seeing. Write down which encryption you got.
 
 ## Write it up
 
