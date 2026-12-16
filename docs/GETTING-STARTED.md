@@ -3,6 +3,8 @@
 From a fresh clone to a working lab and your first exercise. Read this once end to end before you start; the first build takes a few hours, most of it unattended.
 
 > **Status:** every piece passes offline checks in CI, but the full build has not yet been run end to end on real hardware. Expect to tune something on your first build, and please report what you hit (see [Getting help](#getting-help)).
+>
+> **Use at your own risk.** The lab is provided as is, without warranty; see the README's [Disclaimer](../README.md#disclaimer).
 
 ## What you end up with
 
