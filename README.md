@@ -33,6 +33,8 @@ New to the lab? Read these in order.
 | 4 | [Requirements](docs/REQUIREMENTS.md), [OPNsense import](docs/OPNSENSE.md), [Troubleshooting](docs/TROUBLESHOOTING.md) | Reference while you build |
 
 > **Status:** everything passes the offline checks in CI, but the full build has not yet been run end to end on real hardware. Expect to tune something on your first build, and please open an issue with what you hit.
+>
+> **Use at your own risk.** This is lab software with deliberately weak accounts and services, provided as is, without warranty. See [Disclaimer](#disclaimer).
 
 ## What gets built
 
@@ -230,4 +232,4 @@ Third-party tools installed or downloaded by this project (including Proxmox VE,
 
 ## Disclaimer
 
-For education in an isolated lab only. Test only systems you own or are authorized to assess. The lab contains deliberately weak accounts and services; never connect it to a production network or reuse its images or passwords elsewhere. This software is provided as is, without warranty of any kind, as stated in the [license](LICENSE).
+**Use at your own risk.** For education in an isolated lab only. Test only systems you own or are authorized to assess. The lab contains deliberately weak accounts and services; never connect it to a production network or reuse its images or passwords elsewhere. This software is provided as is, without warranty of any kind, as stated in the [license](LICENSE).
